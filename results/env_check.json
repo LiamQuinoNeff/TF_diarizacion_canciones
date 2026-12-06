@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-06T23:45:27",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "cuda": true,
+  "gpu": "Tesla T4",
+  "pyannote.audio": "4.2.0",
+  "pyannote.metrics": "4.3.0",
+  "missing_paths": [],
+  "hf_token": true,
+  "model": "pyannote/speaker-diarization-community-1",
+  "model_loaded": true,
+  "smoke_test": {
+    "device": "cuda",
+    "seconds": 1.74,
+    "segments": 0
+  },
+  "ok": true
+}

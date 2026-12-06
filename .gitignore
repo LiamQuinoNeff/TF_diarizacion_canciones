@@ -12,6 +12,8 @@ data/stems/*
 # Salidas de ejecuciones (se regeneran)
 results/*
 !results/.gitkeep
+# evidencia del entorno (se versiona)
+!results/env_check.json
 
 # Modelos y checkpoints descargados
 *.ckpt
