@@ -6,7 +6,7 @@ Dado el audio de un dueto y sus intérpretes (metadatos), el sistema devuelve se
 
 1. Hugging Face: aceptar las condiciones de [`pyannote/speaker-diarization-community-1`](https://huggingface.co/pyannote/speaker-diarization-community-1) y crear un token de lectura.
 2. Colab → *Secrets*: `HF_TOKEN`.
-3. Drive: carpeta de datos con la estructura de [specs/02-datos.md](specs/02-datos.md).
+3. Drive: carpeta de datos con la estructura de [specs/02-datos.md](specs/02-datos.md); el notebook la crea y la expone al código con `DATA_DIR`.
 4. Abrir [notebooks/00_setup_colab.ipynb](notebooks/00_setup_colab.ipynb) con GPU y ejecutarlo completo.
 
 Local (opcional, Python ≥ 3.12): instalar torch ≥ 2.8 para tu plataforma, luego `pip install -r requirements.txt`, copiar `.env.example` a `.env` y ejecutar `python scripts/check_env.py`.

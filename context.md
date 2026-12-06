@@ -125,5 +125,5 @@ Cada paso debe quedar funcionando antes de pasar al siguiente.
 | 2026-12-06 | Salida RTTM en este avance; JSON con confianza y abstención para la entrega final | Prioridad: tener números de B0 para la asesoría |
 | 2026-12-06 | Specs ligeras en `specs/`, una por etapa, inspiradas en Spec Kit | El flujo completo de Spec Kit no cabe en el plazo |
 | 2026-12-06 | Muestra de 5 a 10 duetos para este avance; 30 a 50 como meta final | Plazo de la asesoría (7–11 dic.) |
-| 2026-12-06 | Ejecución en Colab; datos en Drive enlazados como `data/` | Se necesita GPU para separación y diarización |
+| 2026-12-06 | Ejecución en Colab; datos en Drive, leídos vía la variable `DATA_DIR` | Se necesita GPU para separación y diarización |
 | 2026-12-06 | Anotación en Audacity; solapamiento como etiqueta `a+b`; coros no acreditados sin etiquetar | Herramienta gratuita y conversión directa a RTTM |

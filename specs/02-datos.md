@@ -15,7 +15,7 @@ die_with_a_smile,Die With A Smile,bruno_mars;lady_gaga,251.7,pop
 
 - `singers`: `singer_id` separados por `;`, en el orden de los metadatos.
 - `duration`: segundos (puede dejarse vacío; el código lo calcula del audio).
-- `genre`: una palabra (pop, reggaeton, rock, balada, ...).
+- `genre`: uno o más géneros separados por `;`, en minúsculas con `_` (ej. `pop_latino;reggaeton`). El primero es el principal y se usa para agrupar en E4.
 
 **Audio.** `data/audio/<song_id>.<wav|mp3|flac|m4a>`. Cualquier frecuencia; el código lo pasa a 16 kHz mono.
 
