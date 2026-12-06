@@ -1,0 +1,34 @@
+# Audio y derivados (derechos de autor: no se suben)
+data/audio/*
+data/references/*
+data/stems/*
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+!.gitkeep
+
+# Salidas de ejecuciones (se regeneran)
+results/*
+!results/.gitkeep
+
+# Modelos y checkpoints descargados
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+models/
+pretrained_models/
+
+# Credenciales
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/

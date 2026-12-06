@@ -1,0 +1,32 @@
+# Configuración única del proyecto. Las rutas son relativas a la raíz del repo.
+# Cada ejecución copia este archivo a su carpeta de resultados.
+
+seed: 42
+
+audio:
+  sample_rate: 16000
+  mono: true
+
+paths:
+  audio: data/audio                # <song_id>.<ext>
+  annotations_raw: data/annotations/raw   # etiquetas exportadas de Audacity
+  annotations: data/annotations    # <song_id>.rttm de referencia
+  references: data/references      # <singer_id>/*.wav (perfiles B2)
+  stems: data/stems                # caché de voz separada (B1/B2)
+  metadata: data/metadata.csv
+  results: results                 # results/<fecha>_<variante>/
+
+diarization:
+  model: pyannote/speaker-diarization-community-1
+  num_speakers_from_metadata: true  # fija num_speakers = número de intérpretes
+
+separation:
+  model: "[POR DEFINIR]"           # Mel-Band RoFormer o BS-RoFormer (etapa 5)
+
+embedding:
+  model: "[POR DEFINIR]"           # embeddings de pyannote como primera opción (etapa 6)
+
+evaluation:
+  collar: 0.0           # métrica oficial: sin collar
+  skip_overlap: false   # el solapamiento se evalúa
+  extra_collars: [0.25] # columna complementaria
