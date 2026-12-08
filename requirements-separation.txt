@@ -1,0 +1,5 @@
+# Etapa 5 (B1) y perfiles de B2: separación de voz con RoFormer.
+# Se instala además de requirements.txt. Las dependencias de audio-separator 0.49.1
+# (numpy>=2, scipy<2, torch>=2.3) son compatibles con requirements.txt; no fija torch.
+# El extra [gpu] trae onnxruntime-gpu, que audio-separator importa al cargarse.
+audio-separator[gpu]==0.49.1

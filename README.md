@@ -18,7 +18,7 @@ config.yaml      parámetros (rutas, audio, modelos, evaluación)
 specs/           especificaciones por etapa (SDD)
 data/            audio, anotaciones, referencias (no se sube el audio)
 src/             código por etapa: data, separation, diarization, assignment, evaluation
-scripts/         comandos: check_env, run_variant, evaluate
+scripts/         comandos: check_env, prepare_data, separate_vocals, run_variant, evaluate
 notebooks/       Colab y exploración
 results/         una carpeta por ejecución, nunca se sobrescribe
 tests/           pytest
@@ -31,7 +31,9 @@ tests/           pytest
 | `python scripts/check_env.py` | Verifica versiones, GPU, token y carga de pyannote | Listo |
 | `python scripts/prepare_data.py` | Valida metadatos, audio y etiquetas; genera los RTTM de referencia y la tabla de la muestra | Listo |
 | `python scripts/run_variant.py --variant B0 --only-annotated` | Ejecuta una variante y la evalúa (`--free-speakers` para no fijar el nº de cantantes) | B0 listo |
+| `python scripts/separate_vocals.py --model bsrof melrof --only-annotated` | Extrae la voz con cada candidato RoFormer (requiere `requirements-separation.txt`) | Listo |
+| `python scripts/run_variant.py --variant B1 --stems bsrof --only-annotated` | B1: pyannote sobre el stem vocal | Listo |
 | `python scripts/evaluate.py` | Evalúa todas las corridas y escribe `results/summary.md` | Listo |
 | `python -m pytest` | Tests de datos, evaluación y configuración | Listo |
 
-En Colab, todo lo anterior está en [notebooks/01_b0.ipynb](notebooks/01_b0.ipynb).
+En Colab: [notebooks/01_b0.ipynb](notebooks/01_b0.ipynb) (datos, evaluación y B0) y [notebooks/02_b1.ipynb](notebooks/02_b1.ipynb) (separación y B1).

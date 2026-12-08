@@ -120,7 +120,7 @@ Cada paso debe quedar funcionando antes de pasar al siguiente.
 | --- | --- | --- |
 | 2026-12-06 | Diarización con `pyannote/speaker-diarization-community-1` (pyannote.audio 4.2.0) | Definido en el Stack del grupo; pipeline abierto más reciente |
 | 2026-12-06 | Audio a 16 kHz mono | Requisito de entrada de pyannote |
-| 2026-12-06 | Métrica oficial con collar 0 y solapamiento incluido; columna extra con collar 0.25 s | No ocultar errores donde cantan ambos; comparable con el benchmark de community-1 |
+| 2026-12-06 | Métrica oficial con collar 0 y solapamiento incluido; columna extra con tolerancia ±0.25 s (`collar=0.5` en pyannote, que usa el ancho total) | No ocultar errores donde cantan ambos; comparable con el benchmark de community-1 |
 | 2026-12-06 | Reportar DER, JER e IER (IER principal para B2) | DER necesita mapeo de oráculo; IER mide la identificación real |
 | 2026-12-06 | Salida RTTM en este avance; JSON con confianza y abstención para la entrega final | Prioridad: tener números de B0 para la asesoría |
 | 2026-12-06 | Specs ligeras en `specs/`, una por etapa, inspiradas en Spec Kit | El flujo completo de Spec Kit no cabe en el plazo |
@@ -128,3 +128,4 @@ Cada paso debe quedar funcionando antes de pasar al siguiente.
 | 2026-12-06 | Ejecución en Colab; datos en Drive, leídos vía la variable `DATA_DIR` | Se necesita GPU para separación y diarización |
 | 2026-12-06 | Anotación en Audacity; solapamiento como etiqueta `a+b`; coros no acreditados sin etiquetar | Herramienta gratuita y conversión directa a RTTM |
 | 2026-12-07 | Ad-libs como segmento aparte (no `a+b`); vocalizaciones sin letra identificables se anotan | En See You Again, tratar ad-libs como canto conjunto inflaba el DER de B0 (39.0 % → 29.4 %); el tarareo identificable es voz del cantante |
+| 2026-12-08 | B1: separación con `audio-separator` 0.49.1; candidatos `model_bs_roformer_ep_317_sdr_12.9755.ckpt` (BS-RoFormer) y `vocals_mel_band_roformer.ckpt` (Mel-Band RoFormer). Gana el de menor DER total de B1; empate (< 1 punto) → el más rápido. Ganador: [POR DEFINIR] | Sin stems aislados de la muestra no se puede medir SDR; los SDR publicados vienen de evaluaciones distintas. El mismo separador se usará para las referencias de B2 |

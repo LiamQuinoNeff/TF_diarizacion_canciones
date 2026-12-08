@@ -113,6 +113,11 @@ class Evaluator:
         out: dict = {"songs": len(self.rows), "duration": round(sum(r["duration"] for r in self.rows), 2)}
         for c, metric in self.der.items():
             out[self._key("der", c, main)] = abs(metric)
+        acc = self.der[main].accumulated_
+        if acc.get("total"):
+            out["missed"] = acc["missed detection"] / acc["total"]
+            out["false_alarm"] = acc["false alarm"] / acc["total"]
+            out["confusion"] = acc["confusion"] / acc["total"]
         out["jer"] = abs(self.jer)
         out["ier"] = abs(self.ier) if self.labeled_run and self.rows else float("nan")
         v = self.frames["voiced"]

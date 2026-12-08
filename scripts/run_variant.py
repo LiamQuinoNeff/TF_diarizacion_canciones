@@ -10,6 +10,7 @@ Uso:
   python scripts/run_variant.py --variant B0
   python scripts/run_variant.py --variant B0 --free-speakers --tag libre   # sin fijar nº de cantantes
   python scripts/run_variant.py --variant B0 --songs see_you_again
+  python scripts/run_variant.py --variant B1 --stems bsrof     # requiere separate_vocals.py --model bsrof
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ from src.data.metadata import load_metadata  # noqa: E402
 from src.data.rttm import write_rttm  # noqa: E402
 from src.evaluation.run_eval import evaluate_run  # noqa: E402
 from src.pipeline import VARIANTS, run_song  # noqa: E402
+from src.separation.roformer import checkpoint_for, read_manifest, song_stem, stems_dir  # noqa: E402
 
 
 def set_seed(seed: int) -> None:
@@ -60,6 +62,8 @@ def main() -> int:
     parser.add_argument("--free-speakers", action="store_true", help="no fija num_speakers = nº de intérpretes")
     parser.add_argument("--tag", default="", help="sufijo para el nombre de la corrida")
     parser.add_argument("--device", default=None, help="cuda o cpu (por defecto, cuda si existe)")
+    parser.add_argument("--stems", default=None,
+                        help="B1: candidato de separación (config separation.candidates); por defecto separation.model")
     args = parser.parse_args()
 
     import pyannote.audio
@@ -82,6 +86,19 @@ def main() -> int:
         print("No hay canciones que procesar.")
         return 1
 
+    stems = None
+    if args.variant == "B1":
+        stems = args.stems or cfg["separation"]["model"]
+        if stems not in cfg["separation"]["candidates"]:
+            print(f"ERROR: indica --stems con uno de {list(cfg['separation']['candidates'])}")
+            return 1
+        args.tag = args.tag or stems
+        missing = [s for s in songs if not song_stem(cfg, stems, s).exists()]
+        if missing:
+            print(f"ERROR: faltan stems de '{stems}' para {missing}. "
+                  f"Ejecuta: python scripts/separate_vocals.py --model {stems}")
+            return 1
+
     model = cfg["diarization"]["model"]
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     pipeline = load_pipeline(model, hf_token(), device)
@@ -101,12 +118,16 @@ def main() -> int:
                      "pyannote.audio": pyannote.audio.__version__},
         "songs": {},
     }
+    if stems:
+        manifest = read_manifest(stems_dir(cfg, stems))
+        info["separation"] = {"tag": stems, "checkpoint": checkpoint_for(cfg, stems),
+                              "audio-separator": manifest.get("versions", {}).get("audio-separator")}
     failures = 0
     for sid in songs:
         print(f"[{args.variant}] {sid} ...", end=" ", flush=True)
         start = time.perf_counter()
         try:
-            ann = run_song(args.variant, sid, meta.loc[sid, "singers"], cfg, pipeline, fix)
+            ann = run_song(args.variant, sid, meta.loc[sid, "singers"], cfg, pipeline, fix, stems)
         except Exception as e:
             failures += 1
             info["songs"][sid] = {"error": f"{type(e).__name__}: {e}"}

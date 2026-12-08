@@ -8,7 +8,7 @@ Formato ligero inspirado en GitHub Spec Kit: un archivo por etapa con **objetivo
 | [02-datos.md](02-datos.md) | Datos, anotación y validación | Implementada (anotación en curso) |
 | [03-evaluacion.md](03-evaluacion.md) | Arnés de evaluación | Implementada |
 | [04-b0.md](04-b0.md) | B0: pyannote sobre la mezcla | Implementada |
-| [05-b1.md](05-b1.md) | B1: separación de voz + pyannote | Pendiente |
+| [05-b1.md](05-b1.md) | B1: separación de voz + pyannote | Implementada (falta correr en Colab) |
 | [06-b2.md](06-b2.md) | B2: perfiles por cantante | Pendiente |
 
 Principios (constitución del Stack): evaluación primero, línea base antes que complejidad, etapas con contratos explícitos, reproducibilidad, sin fuga de datos, uso responsable del audio, incertidumbre explícita.
