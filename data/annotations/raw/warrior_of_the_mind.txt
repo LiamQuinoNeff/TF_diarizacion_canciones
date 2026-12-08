@@ -1,0 +1,27 @@
+2.938812	7.420501	teagan_earley
+7.751117	8.412350	jorge_rivera_herrans
+10.157269	15.318558	teagan_earley
+18.964886	23.234529	teagan_earley
+26.150383	31.172131	teagan_earley
+32.806432	36.104124	teagan_earley
+36.914083	65.117899	teagan_earley
+65.117899	65.870004	jorge_rivera_herrans
+65.870004	97.541544	teagan_earley
+105.841466	106.891107	jorge_rivera_herrans
+108.203159	110.856420	jorge_rivera_herrans
+113.143763	115.084142	jorge_rivera_herrans
+115.084142	117.388824	
+117.245958	121.246212	jorge_rivera_herrans
+122.445134	126.228337	teagan_earley
+126.393272	130.258942	jorge_rivera_herrans
+130.434186	133.939060	teagan_earley
+133.939060	138.951701	jorge_rivera_herrans
+139.959237	145.363687	jorge_rivera_herrans
+145.363687	149.201593	teagan_earley
+149.201593	152.178670	jorge_rivera_herrans
+152.178670	153.191721	
+153.191721	153.496936	jorge_rivera_herrans
+153.897559	157.969246	teagan_earley
+157.969246	186.093090	teagan_earley+jorge_rivera_herrans
+186.182908	198.453190	teagan_earley
+200.937138	203.829850	teagan_earley

@@ -1,0 +1,134 @@
+"""Ejecuta una variante sobre la muestra y la evalúa.
+
+Crea results/<YYYYMMDD-HHMM>_<variante>[_<tag>]/ con:
+  rttm/<song_id>.rttm   predicciones
+  config.yaml           copia de la configuración usada
+  run.json              versiones, semilla, parámetros y tiempos por canción
+  metrics.csv           métricas por canción (si hay referencias)
+
+Uso:
+  python scripts/run_variant.py --variant B0
+  python scripts/run_variant.py --variant B0 --free-speakers --tag libre   # sin fijar nº de cantantes
+  python scripts/run_variant.py --variant B0 --songs see_you_again
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import random
+import shutil
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.config import ROOT, hf_token, load_config  # noqa: E402
+from src.data.audio import audio_duration, find_audio  # noqa: E402
+from src.data.metadata import load_metadata  # noqa: E402
+from src.data.rttm import write_rttm  # noqa: E402
+from src.evaluation.run_eval import evaluate_run  # noqa: E402
+from src.pipeline import VARIANTS, run_song  # noqa: E402
+
+
+def set_seed(seed: int) -> None:
+    import numpy as np
+    import torch
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def new_run_dir(results: Path, variant: str, tag: str) -> Path:
+    """Carpeta nueva con fecha; nunca sobrescribe una corrida anterior."""
+    name = f"{datetime.now():%Y%m%d-%H%M}_{variant}" + (f"_{tag}" if tag else "")
+    run_dir, i = results / name, 2
+    while run_dir.exists():
+        run_dir, i = results / f"{name}-{i}", i + 1
+    (run_dir / "rttm").mkdir(parents=True)
+    return run_dir
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", required=True, choices=VARIANTS)
+    parser.add_argument("--songs", nargs="*", help="song_id a procesar (por defecto, todas las de metadata)")
+    parser.add_argument("--only-annotated", action="store_true", help="solo canciones con RTTM de referencia")
+    parser.add_argument("--free-speakers", action="store_true", help="no fija num_speakers = nº de intérpretes")
+    parser.add_argument("--tag", default="", help="sufijo para el nombre de la corrida")
+    parser.add_argument("--device", default=None, help="cuda o cpu (por defecto, cuda si existe)")
+    args = parser.parse_args()
+
+    import pyannote.audio
+    import torch
+
+    from src.diarization.pyannote_diarizer import load_pipeline
+
+    cfg = load_config()
+    set_seed(cfg["seed"])
+    paths = cfg["paths"]
+    meta = load_metadata(paths["metadata"])
+    songs = args.songs or list(meta.index)
+    if args.only_annotated:
+        songs = [s for s in songs if (paths["annotations"] / f"{s}.rttm").exists()]
+    unknown = [s for s in songs if s not in meta.index]
+    if unknown:
+        print(f"ERROR: song_id fuera de metadata.csv: {unknown}")
+        return 1
+    if not songs:
+        print("No hay canciones que procesar.")
+        return 1
+
+    model = cfg["diarization"]["model"]
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    pipeline = load_pipeline(model, hf_token(), device)
+    run_dir = new_run_dir(paths["results"], args.variant, args.tag)
+    shutil.copy(ROOT / "config.yaml", run_dir / "config.yaml")
+    fix = cfg["diarization"]["num_speakers_from_metadata"] and not args.free_speakers
+
+    info = {
+        "variant": args.variant,
+        "tag": args.tag,
+        "started": datetime.now().isoformat(timespec="seconds"),
+        "model": model,
+        "num_speakers": "metadata" if fix else "libre",
+        "seed": cfg["seed"],
+        "device": device,
+        "versions": {"python": platform.python_version(), "torch": torch.__version__,
+                     "pyannote.audio": pyannote.audio.__version__},
+        "songs": {},
+    }
+    failures = 0
+    for sid in songs:
+        print(f"[{args.variant}] {sid} ...", end=" ", flush=True)
+        start = time.perf_counter()
+        try:
+            ann = run_song(args.variant, sid, meta.loc[sid, "singers"], cfg, pipeline, fix)
+        except Exception as e:
+            failures += 1
+            info["songs"][sid] = {"error": f"{type(e).__name__}: {e}"}
+            print(f"ERROR {e}")
+            continue
+        elapsed = time.perf_counter() - start
+        write_rttm(ann, run_dir / "rttm" / f"{sid}.rttm")
+        duration = audio_duration(find_audio(paths["audio"], sid))
+        info["songs"][sid] = {"seconds": round(elapsed, 2), "rtf": round(elapsed / duration, 4),
+                              "clusters": len(ann.labels())}
+        print(f"{elapsed:.1f} s, {len(ann.labels())} clusters")
+
+    info["finished"] = datetime.now().isoformat(timespec="seconds")
+    (run_dir / "run.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\nCorrida guardada en {run_dir}")
+
+    summary = evaluate_run(run_dir, cfg)
+    if summary:
+        print(f"DER {summary['der']:.3f} | JER {summary['jer']:.3f} | accuracy {summary['accuracy']:.3f} "
+              f"| {summary['songs']} canciones con referencia (detalle en metrics.csv)")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

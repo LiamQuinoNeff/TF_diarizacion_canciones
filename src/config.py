@@ -9,8 +9,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _resolve(value: str) -> Path:
-    """Ruta absoluta; si DATA_DIR está definida, las rutas `data/...` se leen desde allí (Drive en Colab)."""
+def _resolve(key: str, value: str) -> Path:
+    """Ruta absoluta. En Colab, DATA_DIR redirige las rutas `data/...` y RESULTS_DIR la de resultados (Drive)."""
+    if key == "results" and os.environ.get("RESULTS_DIR"):
+        return Path(os.environ["RESULTS_DIR"])
     rel = Path(value)
     data_dir = os.environ.get("DATA_DIR")
     if data_dir and rel.parts and rel.parts[0] == "data":
@@ -23,7 +25,7 @@ def load_config(path: str | Path | None = None) -> dict:
     path = Path(path) if path else ROOT / "config.yaml"
     with open(path, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
-    cfg["paths"] = {k: _resolve(v) for k, v in cfg["paths"].items()}
+    cfg["paths"] = {k: _resolve(k, v) for k, v in cfg["paths"].items()}
     return cfg
 
 

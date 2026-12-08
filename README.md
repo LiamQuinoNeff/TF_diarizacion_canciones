@@ -29,6 +29,9 @@ tests/           pytest
 | Comando | Qué hace | Estado |
 | --- | --- | --- |
 | `python scripts/check_env.py` | Verifica versiones, GPU, token y carga de pyannote | Listo |
-| `python scripts/validate_data.py` | Valida metadatos y RTTM | Etapa 2 |
-| `python scripts/run_variant.py --variant B0` | Ejecuta una variante sobre la muestra | Etapa 4 |
-| `python scripts/evaluate.py` | Tabla comparativa de variantes | Etapa 3 |
+| `python scripts/prepare_data.py` | Valida metadatos, audio y etiquetas; genera los RTTM de referencia y la tabla de la muestra | Listo |
+| `python scripts/run_variant.py --variant B0 --only-annotated` | Ejecuta una variante y la evalúa (`--free-speakers` para no fijar el nº de cantantes) | B0 listo |
+| `python scripts/evaluate.py` | Evalúa todas las corridas y escribe `results/summary.md` | Listo |
+| `python -m pytest` | Tests de datos, evaluación y configuración | Listo |
+
+En Colab, todo lo anterior está en [notebooks/01_b0.ipynb](notebooks/01_b0.ipynb).

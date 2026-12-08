@@ -29,4 +29,4 @@ embedding:
 evaluation:
   collar: 0.0           # métrica oficial: sin collar
   skip_overlap: false   # el solapamiento se evalúa
-  extra_collars: [0.25] # columna complementaria
+  extra_collars: [0.5]  # columna complementaria: en pyannote el collar es el ancho total; 0.5 = ±0.25 s

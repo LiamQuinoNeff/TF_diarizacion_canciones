@@ -5,9 +5,9 @@ Formato ligero inspirado en GitHub Spec Kit: un archivo por etapa con **objetivo
 | Spec | Etapa | Estado |
 | --- | --- | --- |
 | [01-entorno.md](01-entorno.md) | Entorno y estructura | Implementada |
-| [02-datos.md](02-datos.md) | Datos, anotación y validación | Pendiente (requiere datos) |
-| [03-evaluacion.md](03-evaluacion.md) | Arnés de evaluación | Pendiente |
-| [04-b0.md](04-b0.md) | B0: pyannote sobre la mezcla | Pendiente |
+| [02-datos.md](02-datos.md) | Datos, anotación y validación | Implementada (anotación en curso) |
+| [03-evaluacion.md](03-evaluacion.md) | Arnés de evaluación | Implementada |
+| [04-b0.md](04-b0.md) | B0: pyannote sobre la mezcla | Implementada |
 | [05-b1.md](05-b1.md) | B1: separación de voz + pyannote | Pendiente |
 | [06-b2.md](06-b2.md) | B2: perfiles por cantante | Pendiente |
 

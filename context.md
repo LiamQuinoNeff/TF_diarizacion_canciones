@@ -79,7 +79,7 @@ Los datos de audio y los modelos descargados van en `.gitignore`.
 ## 6. Evaluación
 
 - **Métricas:** DER, JER e IER (con `pyannote.metrics`), más accuracy ponderada por duración y F1 por cantante. DER para B0/B1 (etiquetas anónimas); IER para B2.
-- **Collar de tolerancia y solapamiento:** métrica oficial con collar 0 y solapamiento incluido (como el benchmark de community-1); columna complementaria con collar 0.25 s.
+- **Collar de tolerancia y solapamiento:** métrica oficial con collar 0 y solapamiento incluido (como el benchmark de community-1); columna complementaria con ±0.25 s (en pyannote, `collar=0.5`, porque el parámetro es el ancho total).
 - **Mapeo en B0 y B1:** pyannote entrega etiquetas anónimas; para evaluar se asignan a los cantantes con la correspondencia óptima respecto a la referencia. Esto no es aplicable en uso real y debe quedar documentado en el código. B2 lo resuelve con los metadatos.
 - **Tabla final:** una sola tabla comparando B0, B1 y B2 con las mismas canciones, generada por `scripts/evaluate.py`.
 
@@ -127,3 +127,4 @@ Cada paso debe quedar funcionando antes de pasar al siguiente.
 | 2026-12-06 | Muestra de 5 a 10 duetos para este avance; 30 a 50 como meta final | Plazo de la asesoría (7–11 dic.) |
 | 2026-12-06 | Ejecución en Colab; datos en Drive, leídos vía la variable `DATA_DIR` | Se necesita GPU para separación y diarización |
 | 2026-12-06 | Anotación en Audacity; solapamiento como etiqueta `a+b`; coros no acreditados sin etiquetar | Herramienta gratuita y conversión directa a RTTM |
+| 2026-12-07 | Ad-libs como segmento aparte (no `a+b`); vocalizaciones sin letra identificables se anotan | En See You Again, tratar ad-libs como canto conjunto inflaba el DER de B0 (39.0 % → 29.4 %); el tarareo identificable es voz del cantante |
