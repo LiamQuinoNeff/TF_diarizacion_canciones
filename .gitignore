@@ -18,6 +18,7 @@ results/*
 !results/summary.md
 !results/e1_separacion.md
 !results/e2_perfiles.md
+!results/figures/
 
 # Modelos y checkpoints descargados
 *.ckpt

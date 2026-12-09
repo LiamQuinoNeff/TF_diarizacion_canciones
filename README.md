@@ -38,7 +38,7 @@ config.yaml      parámetros (rutas, audio, modelos, evaluación)
 specs/           especificaciones por etapa (SDD)
 data/            audio, anotaciones, referencias (no se sube el audio)
 src/             código por etapa: data, separation, diarization, assignment, evaluation
-scripts/         comandos: check_env, prepare_data, separate_vocals, build_profiles, run_variant, evaluate
+scripts/         comandos: check_env, prepare_data, separate_vocals, build_profiles, run_variant, evaluate, plot_timeline, reproduce
 notebooks/       Colab y exploración
 results/         una carpeta por ejecución, nunca se sobrescribe
 tests/           pytest
@@ -56,6 +56,8 @@ tests/           pytest
 | `python scripts/build_profiles.py` | B2: un perfil por cantante a partir de sus referencias separadas | Listo |
 | `python scripts/run_variant.py --variant B2 --only-annotated` | B2: B1 + asignación de clusters a cantantes con los perfiles | Listo |
 | `python scripts/evaluate.py` | Evalúa todas las corridas y escribe `results/summary.md` | Listo |
+| `python scripts/plot_timeline.py --song see_you_again` | Línea de tiempo referencia vs. B0/B1/B2 en `results/figures/` | Listo |
+| `python scripts/reproduce.py` | Reproduce todo: datos, separación, perfiles, B0/B1/B2, tabla y figuras (`--skip-runs` para solo tabla y figuras) | Listo |
 | `python -m pytest` | Tests de datos, evaluación y configuración | Listo |
 
-En Colab o en local: [notebooks/01_b0.ipynb](notebooks/01_b0.ipynb) (datos, evaluación y B0), [notebooks/02_b1.ipynb](notebooks/02_b1.ipynb) (separación y B1) y [notebooks/03_b2.ipynb](notebooks/03_b2.ipynb) (perfiles y B2).
+En Colab o en local: [notebooks/01_b0.ipynb](notebooks/01_b0.ipynb) (datos, evaluación y B0), [notebooks/02_b1.ipynb](notebooks/02_b1.ipynb) (separación y B1) [notebooks/03_b2.ipynb](notebooks/03_b2.ipynb) (perfiles y B2) y [notebooks/04_consolidacion.ipynb](notebooks/04_consolidacion.ipynb) (tabla y líneas de tiempo).
