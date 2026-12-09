@@ -94,8 +94,16 @@ def main() -> int:
                   "Bórralos o usa otro tag.")
             failures += 1
             continue
-        pending = [j for j in jobs(cfg, tag, songs, args.references) if args.force or not j[1].exists()]
-        print(f"[{tag}] {checkpoint}: {len(pending)} archivos por separar")
+        # Un stem cuenta como hecho solo si está en el manifiesto: el manifiesto se escribe después de
+        # mover el archivo completo, así que un corte de sesión a mitad de canción no deja un stem "válido".
+        done = manifest.get("files", {})
+        pending = [j for j in jobs(cfg, tag, songs, args.references)
+                   if args.force or j[2] not in done or not j[1].exists()]
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        print(f"[{tag}] {checkpoint}: {len(pending)} archivos por separar ({len(done)} ya hechos) en {device}")
+        if device == "cpu":
+            print("AVISO: sin GPU la separación tarda decenas de minutos por canción. "
+                  "Revisa Entorno de ejecución > Cambiar tipo de entorno > T4 GPU.")
         if not pending:
             continue
 
@@ -104,7 +112,7 @@ def main() -> int:
             "tag": tag,
             "checkpoint": checkpoint,
             "updated": datetime.now().isoformat(timespec="seconds"),
-            "device": "cuda" if torch.cuda.is_available() else "cpu",
+            "device": device,
             "versions": {"python": platform.python_version(), "torch": torch.__version__,
                          "audio-separator": version("audio-separator")},
         })
