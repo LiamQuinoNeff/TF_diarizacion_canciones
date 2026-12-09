@@ -2,6 +2,7 @@
 data/audio/*
 data/references/*
 data/stems/*
+data/profiles/*
 *.wav
 *.mp3
 *.flac
@@ -12,8 +13,11 @@ data/stems/*
 # Salidas de ejecuciones (se regeneran)
 results/*
 !results/.gitkeep
-# evidencia del entorno (se versiona)
+# evidencia que se versiona (texto, sin audio)
 !results/env_check.json
+!results/summary.md
+!results/e1_separacion.md
+!results/e2_perfiles.md
 
 # Modelos y checkpoints descargados
 *.ckpt

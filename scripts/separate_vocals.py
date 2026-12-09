@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import shutil
 import sys
 from datetime import datetime
 from importlib.metadata import version
@@ -19,13 +20,30 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import load_config  # noqa: E402
+from src.config import ROOT, load_config  # noqa: E402
 from src.data.audio import AUDIO_EXTENSIONS, find_audio  # noqa: E402
 from src.data.metadata import load_metadata  # noqa: E402
 from src.separation.roformer import (  # noqa: E402
     VocalSeparator, checkpoint_for, read_manifest, reference_stem, song_stem, stems_dir, write_manifest)
 
-DEFAULT_MODEL_DIR = os.environ.get("SEPARATOR_MODEL_DIR", "/tmp/audio-separator-models")
+
+
+def ensure_ffmpeg() -> bool:
+    """audio-separator llama a `ffmpeg`. Si no está en el PATH, usa FFMPEG_DIR (variable de entorno o .env)."""
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+    if os.environ.get("FFMPEG_DIR"):
+        os.environ["PATH"] = os.environ["FFMPEG_DIR"] + os.pathsep + os.environ["PATH"]
+    if shutil.which("ffmpeg"):
+        return True
+    print("ERROR: no se encuentra ffmpeg. Instálalo (Windows: winget install Gyan.FFmpeg) y, si no queda en el "
+          "PATH, escribe en .env la carpeta que contiene ffmpeg.exe: FFMPEG_DIR=C:\\...\\bin")
+    return False
+
+
+def default_model_dir() -> str:
+    return os.environ.get("SEPARATOR_MODEL_DIR", str(ROOT / "models" / "audio-separator"))
 
 
 def list_models() -> None:
@@ -65,7 +83,8 @@ def main() -> int:
     parser.add_argument("--songs", nargs="*", help="song_id a separar (por defecto, todas las de metadata)")
     parser.add_argument("--only-annotated", action="store_true", help="solo canciones con RTTM de referencia")
     parser.add_argument("--references", action="store_true", help="separa también data/references (B2)")
-    parser.add_argument("--model-dir", default=DEFAULT_MODEL_DIR, help="dónde se descargan los checkpoints")
+    parser.add_argument("--model-dir", default=None,
+                        help="dónde se descargan los checkpoints (SEPARATOR_MODEL_DIR o models/audio-separator)")
     parser.add_argument("--force", action="store_true", help="rehace stems ya existentes")
     parser.add_argument("--list", action="store_true", help="lista los checkpoints RoFormer de voz y termina")
     args = parser.parse_args()
@@ -75,6 +94,9 @@ def main() -> int:
         return 0
     if not args.model:
         parser.error("indica --model o --list")
+    if not ensure_ffmpeg():
+        return 1
+    args.model_dir = args.model_dir or default_model_dir()
 
     import torch
 

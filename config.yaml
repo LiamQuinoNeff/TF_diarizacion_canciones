@@ -13,6 +13,7 @@ paths:
   annotations: data/annotations    # <song_id>.rttm de referencia
   references: data/references      # <singer_id>/*.wav (perfiles B2)
   stems: data/stems                # caché de voz separada (B1/B2)
+  profiles: data/profiles          # <stems>/profiles.npz: un embedding por cantante (B2)
   metadata: data/metadata.csv
   results: results                 # results/<fecha>_<variante>/
 
@@ -21,13 +22,13 @@ diarization:
   num_speakers_from_metadata: true  # fija num_speakers = número de intérpretes
 
 separation:
-  model: "[POR DEFINIR]"           # candidato ganador del experimento E1 (bsrof o melrof)
+  model: melrof                    # ganador del experimento E1 (2026-12-09): DER B1 35.5 % vs 38.0 % (bsrof)
   candidates:                      # nombres verificados en audio-separator 0.49.1 (models.json)
     bsrof: model_bs_roformer_ep_317_sdr_12.9755.ckpt   # BS-RoFormer, viperx
     melrof: vocals_mel_band_roformer.ckpt              # Mel-Band RoFormer, Kimberley Jensen
 
 embedding:
-  model: "[POR DEFINIR]"           # embeddings de pyannote como primera opción (etapa 6)
+  model: pipeline                  # B2: embedding WeSpeaker del propio pipeline community-1 (alternativas en E3)
 
 evaluation:
   collar: 0.0           # métrica oficial: sin collar

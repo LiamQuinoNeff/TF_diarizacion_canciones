@@ -79,9 +79,10 @@ class Evaluator:
         self.labeled_run &= labeled
         row["ier"] = self.ier(reference, hypothesis, uem=uem) if labeled else float("nan")
 
-        mapped = hypothesis if labeled else hypothesis.rename_labels(
-            mapping=oracle_mapping(reference, hypothesis, uem)
-        )
+        oracle = oracle_mapping(reference, hypothesis, uem)
+        # B2: la asignación es correcta si el mapeo óptimo respecto a la referencia es la identidad
+        row["assignment_ok"] = float(all(oracle.get(l, l) == l for l in hypothesis.labels())) if labeled else float("nan")
+        mapped = hypothesis if labeled else hypothesis.rename_labels(mapping=oracle)
         row["mapping"] = "ninguno" if labeled else "oráculo"
         row.update(self._frame_scores(reference, mapped, singers, duration))
         self.rows.append(row)
@@ -125,6 +126,8 @@ class Evaluator:
         f1s = [self.singer_f1(s) for s in self.per_singer]
         out["f1_macro"] = float(np.nanmean(f1s)) if f1s else float("nan")
         out["mapping"] = "ninguno" if self.labeled_run else "oráculo"
+        ok = [r["assignment_ok"] for r in self.rows if not np.isnan(r["assignment_ok"])]
+        out["assignment_ok"] = float(np.mean(ok)) if ok and self.labeled_run else float("nan")
         return out
 
     def singer_f1(self, singer: str) -> float:
